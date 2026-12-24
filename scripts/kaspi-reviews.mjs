@@ -19,7 +19,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 
 const MERCHANT_CODE = "30391363";
-const LIMIT = 6;
+const LIMIT = 12;
 const PAUSE_MS = 400;
 const SITE = (process.env.AVRON_URL ?? "https://avron.kz").replace(/\/$/, "");
 const PUSH = process.argv.includes("--push");
@@ -51,7 +51,7 @@ async function targets(auth) {
 async function fetchReviews(kaspiUrl, code) {
   const api =
     `https://kaspi.kz/yml/review-view/api/v1/reviews/product/${code}` +
-    `?filter=COMMENT&sort=POPULARITY&limit=${LIMIT}&merchantCodes=${MERCHANT_CODE}&withAgg=true`;
+    `?filter=COMMENT&sort=DATE&limit=${LIMIT}&merchantCodes=${MERCHANT_CODE}&withAgg=true`;
   const res = await fetch(api, {
     headers: {
       Accept: "application/json",

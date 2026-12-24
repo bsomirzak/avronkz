@@ -5,7 +5,7 @@
  * Сайт не ходит в Kaspi сам: серверам Vercel (AWS) Kaspi отвечает 403/429.
  * Отзывы собирает scripts/kaspi-reviews.mjs на нашем сервере во Франкфурте
  * (cron, 09:00 и 21:00 по Алматы) и отправляет в app/api/kaspi-reviews, а тот
- * кладёт их в Redis. Пока в Redis пусто, показываем lib/kaspi-reviews.json.
+ * кладёт их в Redis. Показываем более свежий из двух снимков: Redis или lib/kaspi-reviews.json.
  *
  * Эти рейтинги нельзя отдавать в JSON-LD как AggregateRating: Google запрещает
  * размечать отзывы, собранные с других сайтов. Только показ со ссылкой на Kaspi.
@@ -119,9 +119,11 @@ let memo: { snapshot: KaspiSnapshot; at: number } | null = null;
 export async function getKaspiSnapshot(): Promise<KaspiSnapshot> {
   if (memo && Date.now() - memo.at < MEMO_TTL_MS) return memo.snapshot;
   const stored = await redis<string>(["GET", REDIS_KEY]);
-  const snapshot =
-    (stored && parseKaspiSnapshot(stored, knownProductIds())) ||
-    (fallback as KaspiSnapshot);
+  const fromRedis = stored ? parseKaspiSnapshot(stored, knownProductIds()) : null;
+  const fromRepo = fallback as KaspiSnapshot;
+  // Если cron на сервере встал, снимок в репозитории может оказаться свежее Redis.
+  // Даты в виде YYYY-MM-DD сравниваются как строки.
+  const snapshot = fromRedis && fromRedis.updatedAt >= fromRepo.updatedAt ? fromRedis : fromRepo;
   memo = { snapshot, at: Date.now() };
   return snapshot;
 }
