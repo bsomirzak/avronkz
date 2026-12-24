@@ -118,8 +118,8 @@ export function productJsonLd(p: Product) {
       ...(p.preorder ? { availabilityStarts: p.preorder.date } : {}),
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": absoluteUrl("/#organization") },
-      // No shippingDetails on purpose: the rate depends on the city (Almaty is
-      // free, other cities roughly 10–25k ₸), which a single markup value would
+      // No shippingDetails on purpose: the rate depends on the product and
+      // the city (see lib/delivery.ts), which a single markup value would
       // misstate. Google takes shipping from the Merchant Center settings, and
       // a wrong "free everywhere" here would conflict with them.
       // Goods of proper quality aren't taken back; defects go through the

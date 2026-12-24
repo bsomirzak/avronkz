@@ -9,6 +9,7 @@ import { TrackView } from "@/components/TrackView";
 import { OrderCtas } from "@/components/OrderCtas";
 import { StarIcon, WhatsAppIcon } from "@/components/icons";
 import { PRODUCTS, categoryHref, formatPrice } from "@/lib/products";
+import { deliveryFor, deliveryShort } from "@/lib/delivery";
 import { priceLabel, whatsappOrderHref } from "@/lib/order-link";
 import { getCatalog, getCatalogProduct } from "@/lib/prices";
 import {
@@ -118,6 +119,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   // Сначала товары той же категории — так страницы одной группы ссылаются
   // друг на друга, остальное добираем из каталога.
   const others = catalog.filter((p) => p.id !== id);
+  const delivery = deliveryFor(product);
   const similar = [
     ...others.filter((p) => p.catKey === product.catKey),
     ...others.filter((p) => p.catKey !== product.catKey),
@@ -208,7 +210,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
 
             <ul className="detail-terms">
-              <li>По {SITE.city} бесплатно от 50 000 ₸, отправка по Казахстану</li>
+              <li>{deliveryShort(product)}</li>
               <li>Гарантия 12 месяцев</li>
               <li>Наличные, перевод, Kaspi QR или счёт для компании</li>
             </ul>
@@ -291,9 +293,10 @@ export default async function ProductPage({ params }: { params: Params }) {
           <h2>Доставка</h2>
           <div className="detail-text">
             <p>
-              По {SITE.city} — бесплатно при заказе от 50 000 ₸. По Казахстану — СДЭК,
-              железная дорога (до 15 000 ₸), Jet Logistics от двери до двери (около
-              25 000–30 000 ₸) или Kaspi Доставка.
+              По {SITE.city} —{" "}
+              {delivery.freeInAlmaty ? "бесплатно" : "платно, стоимость менеджер назовёт при оформлении"}. В
+              любой другой город Казахстана — {formatPrice(delivery.region)}. При заказе
+              на Kaspi.kz доставляет Kaspi по своим условиям.
             </p>
             <Link href="/dostavka" className="text-link">Подробнее о доставке</Link>
           </div>

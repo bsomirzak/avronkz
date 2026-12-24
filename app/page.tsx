@@ -143,7 +143,7 @@ export default async function HomePage({ searchParams }: { searchParams: SP }) {
             <ol>
               <li>Вы пишете размеры помещения и сколько в нём человек.</li>
               <li>Мы подбираем диагональ, считаем доставку и выставляем счёт с закрывающими документами.</li>
-              <li>Привозим по Алматы бесплатно или отправляем в ваш город по Казахстану.</li>
+              <li>Привозим панель: от 65 дюймов по Алматы бесплатно, в другие города Казахстана — по фиксированной цене.</li>
             </ol>
           </div>
         </section>
@@ -165,7 +165,7 @@ export default async function HomePage({ searchParams }: { searchParams: SP }) {
           <section className="home-section service" id="warranty" aria-label="Условия покупки">
             <div>
               <h3>Доставка</h3>
-              <p>По Алматы бесплатно от 50 000 ₸, по Казахстану через СДЭК, железную дорогу или Jet Logistics.</p>
+              <p>Панели от 65 дюймов по Алматы бесплатно. В другие города Казахстана — от 10 000 ₸.</p>
               <Link href="/dostavka">Условия доставки</Link>
             </div>
             <div>
