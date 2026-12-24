@@ -4,13 +4,19 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Gallery } from "@/components/Gallery";
-import { ProductTabs } from "@/components/ProductTabs";
 import { ProductCard } from "@/components/ProductCard";
 import { TrackView } from "@/components/TrackView";
 import { OrderCtas } from "@/components/OrderCtas";
+import { StarIcon, WhatsAppIcon } from "@/components/icons";
 import { PRODUCTS, categoryHref, formatPrice } from "@/lib/products";
+import { priceLabel, whatsappOrderHref } from "@/lib/order-link";
 import { getCatalog, getCatalogProduct } from "@/lib/prices";
-import { formatSnapshotDate, getKaspiSnapshot, reviewsLabel } from "@/lib/kaspi-reviews";
+import {
+  formatSnapshotDate,
+  getKaspiSnapshot,
+  reviewsLabel,
+  type KaspiReview,
+} from "@/lib/kaspi-reviews";
 import { SITE } from "@/lib/site";
 import {
   absoluteUrl,
@@ -19,6 +25,32 @@ import {
   jsonLdScript,
   productJsonLd,
 } from "@/lib/seo";
+
+/** Сколько отзывов видно сразу; остальные — под «Показать ещё». */
+const REVIEWS_SHOWN = 4;
+
+function ReviewList({ reviews }: { reviews: ReadonlyArray<KaspiReview> }) {
+  return (
+    <ul className="kaspi-reviews-list">
+      {reviews.map((r) => (
+        <li key={r.id} className="kaspi-review">
+          <div className="kaspi-review-top">
+            <b>{r.author}</b>
+            <span className="kaspi-review-stars" role="img" aria-label={`Оценка ${r.rating} из 5`}>
+              {Array.from({ length: r.rating }, (_, i) => (
+                <StarIcon key={i} />
+              ))}
+            </span>
+            <span className="kaspi-review-date">{r.date}</span>
+          </div>
+          {r.text && <p>{r.text}</p>}
+          {r.plus && <p><b>Достоинства:</b> {r.plus}</p>}
+          {r.minus && <p><b>Недостатки:</b> {r.minus}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 type Params = Promise<{ id: string }>;
 
@@ -155,170 +187,143 @@ export default async function ProductPage({ params }: { params: Params }) {
             <h1 className="detail-name">{product.name}</h1>
             <div className="detail-meta">
               {kaspi && (
-                <a
-                  href={kaspi.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="detail-meta-item kaspi-rating"
-                >
-                  <span className="kaspi-star" aria-hidden="true">★</span>
-                  {kaspi.rating.toFixed(1)} · {reviewsLabel(kaspi.count)} на Kaspi
+                <a href="#reviews" className="kaspi-rating">
+                  <StarIcon />
+                  {kaspi.rating.toFixed(1)}, {reviewsLabel(kaspi.count)} на Kaspi
                 </a>
               )}
-              <span className="detail-meta-item">SKU: {product.shortName}</span>
+              <span>Артикул {product.shortName}</span>
             </div>
 
-            <div className="price-card">
-              <div className="price-row">
-                <span className="price-main">{product.price !== null ? formatPrice(product.price) : (product.priceNote ?? "Цена по запросу")}</span>
-                {product.price !== null && product.oldPrice && (
-                  <span className="price-old">{formatPrice(product.oldPrice)}</span>
-                )}
-                {product.discount && (
-                  <span className="price-discount">{product.discount}</span>
-                )}
-              </div>
-            </div>
+            <p className="price-row">
+              <span className="price-main">{priceLabel(product)}</span>
+              {product.price !== null && product.oldPrice && (
+                <s className="price-old">{formatPrice(product.oldPrice)}</s>
+              )}
+              {product.discount && <span className="price-discount">{product.discount}</span>}
+            </p>
 
             <div className="cta-stack">
               <OrderCtas product={product} />
             </div>
 
-            <div className="key-specs">
-              <h4>Ключевые характеристики</h4>
-              <ul className="key-specs-list">
-                {product.specs.slice(0, 5).map(([k, v]) => (
-                  <li key={k}>
-                    <span>{k}</span>
-                    <span>{v}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className="detail-terms">
+              <li>По {SITE.city} бесплатно от 50 000 ₸, отправка по Казахстану</li>
+              <li>Гарантия 12 месяцев</li>
+              <li>Наличные, перевод, Kaspi QR или счёт для компании</li>
+            </ul>
           </div>
         </div>
 
-        <ProductTabs
-          tabs={[
-            {
-              id: "desc",
-              label: "Описание",
-              panel: (
-                <div className="desc-grid">
-                  <div className="desc-block">
-                    <h3>О товаре</h3>
-                    <p>{product.desc}</p>
-                    {detailParagraphs.map((paragraph, index) => (
-                      <p key={`${product.id}-detail-${index}`}>{paragraph}</p>
-                    ))}
-                  </div>
-                  <div className="desc-block">
-                    <h3>Преимущества</h3>
-                    <ul className="advantages">
-                      {advantages.map((item, index) => (
-                        <li key={`${product.id}-advantage-${index}`}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ),
-            },
-            {
-              id: "specs",
-              label: "Характеристики",
-              panel: (
-                <ul className="key-specs-list" style={{ maxWidth: 560 }}>
-                  {product.specs.map(([k, v]) => (
-                    <li key={k}>
-                      <span>{k}</span>
-                      <span>{v}</span>
-                    </li>
-                  ))}
-                </ul>
-              ),
-            },
-            kaspi
-              ? {
-                  id: "reviews",
-                  label: "Отзывы",
-                  count: kaspi.count,
-                  panel: (
-                    <div className="kaspi-reviews">
-                      <p className="kaspi-reviews-head">
-                        <span className="kaspi-star" aria-hidden="true">★</span>
-                        <b>{kaspi.rating.toFixed(1)}</b> — {reviewsLabel(kaspi.count)} покупателей
-                        на Kaspi.kz (на {formatSnapshotDate(kaspiSnapshot.updatedAt)})
-                      </p>
-                      <ul className="kaspi-reviews-list">
-                        {kaspi.reviews.map((r) => (
-                          <li key={r.id} className="kaspi-review">
-                            <div className="kaspi-review-top">
-                              <b>{r.author}</b>
-                              <span className="kaspi-review-stars" aria-label={`Оценка ${r.rating} из 5`}>
-                                {"★".repeat(r.rating)}
-                                <span className="kaspi-review-stars-off">{"★".repeat(5 - r.rating)}</span>
-                              </span>
-                              <span className="kaspi-review-date">{r.date}</span>
-                            </div>
-                            {r.text && <p>{r.text}</p>}
-                            {r.plus && <p><b>Достоинства:</b> {r.plus}</p>}
-                            {r.minus && <p><b>Недостатки:</b> {r.minus}</p>}
-                          </li>
-                        ))}
-                      </ul>
-                      <a href={kaspi.url} target="_blank" rel="noopener noreferrer" className="kaspi-reviews-all">
-                        Все отзывы на Kaspi.kz →
-                      </a>
-                    </div>
-                  ),
-                }
-              : {
-                  id: "reviews",
-                  label: "Отзывы",
-                  href: "/reviews",
-                },
-            ...(product.faq
-              ? [
-                  {
-                    id: "faq",
-                    label: "Вопросы",
-                    count: product.faq.length,
-                    panel: (
-                      <div className="product-faq">
-                        {product.faq.map(({ q, a }) => (
-                          <details key={q}>
-                            <summary>{q}</summary>
-                            <p>{a}</p>
-                          </details>
-                        ))}
-                      </div>
-                    ),
-                  },
-                ]
-              : []),
-            {
-              id: "delivery",
-              label: "Доставка",
-              panel: (
-                <p style={{ color: "var(--ink-soft)", fontSize: 14, lineHeight: 1.6 }}>
-                  По {SITE.city} — бесплатно при заказе от 50 000 ₸. По Казахстану — СДЭК,
-                  железная дорога (до 15 000 ₸), Jet Logistics от двери до двери (около
-                  25 000–30 000 ₸) или Kaspi Доставка.{" "}
-                  <Link href="/dostavka">Подробнее о доставке</Link>
-                </p>
-              ),
-            },
-          ]}
-        />
+        <nav className="detail-nav" aria-label="Разделы страницы">
+          <a href="#about">Описание</a>
+          <a href="#specs">Характеристики</a>
+          {kaspi ? <a href="#reviews">Отзывы, {kaspi.count}</a> : <Link href="/reviews">Отзывы</Link>}
+          {product.faq && <a href="#faq">Вопросы</a>}
+          <a href="#delivery">Доставка</a>
+        </nav>
+
+        <section className="detail-section" id="about">
+          <h2>Описание</h2>
+          <div className="detail-text">
+            <p className="detail-lead">{product.desc}</p>
+            {detailParagraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <ul className="advantages">
+              {advantages.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="detail-section" id="specs">
+          <h2>Характеристики</h2>
+          <ul className="key-specs-list">
+            {product.specs.map(([k, v]) => (
+              <li key={k}>
+                <span>{k}</span>
+                <span>{v}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {kaspi && (
+          <section className="detail-section" id="reviews">
+            <h2>Отзывы</h2>
+            <div>
+              <p className="kaspi-reviews-head">
+                <StarIcon />
+                <b>{kaspi.rating.toFixed(1)}</b> {reviewsLabel(kaspi.count)} на Kaspi.kz на{" "}
+                {formatSnapshotDate(kaspiSnapshot.updatedAt)}
+              </p>
+              <ReviewList reviews={kaspi.reviews.slice(0, REVIEWS_SHOWN)} />
+              {kaspi.reviews.length > REVIEWS_SHOWN && (
+                <details className="kaspi-reviews-more">
+                  <summary>Показать ещё {reviewsLabel(kaspi.reviews.length - REVIEWS_SHOWN)}</summary>
+                  <ReviewList reviews={kaspi.reviews.slice(REVIEWS_SHOWN)} />
+                </details>
+              )}
+              <a href={kaspi.url} target="_blank" rel="noopener noreferrer" className="text-link">
+                Все отзывы на Kaspi.kz
+              </a>
+            </div>
+          </section>
+        )}
+
+        {product.faq && (
+          <section className="detail-section" id="faq">
+            <h2>Вопросы</h2>
+            <div className="faq">
+              {product.faq.map(({ q, a }) => (
+                <details key={q}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="detail-section" id="delivery">
+          <h2>Доставка</h2>
+          <div className="detail-text">
+            <p>
+              По {SITE.city} — бесплатно при заказе от 50 000 ₸. По Казахстану — СДЭК,
+              железная дорога (до 15 000 ₸), Jet Logistics от двери до двери (около
+              25 000–30 000 ₸) или Kaspi Доставка.
+            </p>
+            <Link href="/dostavka" className="text-link">Подробнее о доставке</Link>
+          </div>
+        </section>
 
         <section className="similar-wrap">
-          <h2 className="similar-head">Похожие товары</h2>
+          <h2>Похожие товары</h2>
           <div className="grid">
             {similar.map((p) => (
               <ProductCard key={p.id} product={p} kaspi={kaspiSnapshot.products[p.id]} />
             ))}
           </div>
         </section>
+      </div>
+      <div className="buy-bar">
+        <div>
+          <span>{product.shortName}</span>
+          <b>{priceLabel(product)}</b>
+        </div>
+        <a
+          href={whatsappOrderHref(product)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-whatsapp"
+          data-analytics-value={product.price ?? undefined}
+          data-analytics-product={product.id}
+        >
+          <WhatsAppIcon />
+          Заказать
+        </a>
       </div>
       <Footer />
     </>

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { categoryHref, getCategory } from "@/lib/products";
 import { SITE } from "@/lib/site";
-import logo from "@/public/products/logo/logo.png";
+import logo from "@/public/brand/logo-light.png";
 
 /** Категории со ссылкой в подвале — внутренние ссылки на них с каждой страницы. */
 const FOOTER_CATEGORIES = ["displays", "desks", "monitors"];
@@ -17,23 +17,21 @@ export function Footer() {
               <Image
                 src={logo}
                 alt={SITE.name}
-                placeholder="blur"
-                sizes="64px"
+                sizes="200px"
                 className="footer-logo"
               />
             </Link>
             <p className="footer-tagline">{SITE.description}</p>
           </div>
           <div className="footer-col">
-            <h4>Магазин</h4>
+            <h2>Магазин</h2>
             <Link href="/#catalog">Каталог</Link>
             {FOOTER_CATEGORIES.map((key) => (
               <Link key={key} href={categoryHref(key)}>{getCategory(key)?.label}</Link>
             ))}
           </div>
           <div className="footer-col">
-            <h4>Информация</h4>
-            {/* <Link href="/#about">О нас</Link> */}
+            <h2>Информация</h2>
             <Link href="/dostavka">Доставка и оплата</Link>
             <Link href="/stati">Статьи</Link>
             <Link href="/reviews">Отзывы</Link>
@@ -41,10 +39,12 @@ export function Footer() {
             <Link href="/vozvrat">Возврат и обмен</Link>
           </div>
           <div className="footer-col">
-            <h4>Контакты</h4>
+            <h2>Контакты</h2>
             <Link href="/contacts">Все контакты</Link>
             <a href={`tel:${SITE.phoneRaw}`}>{SITE.phone}</a>
+            <a href={`tel:${SITE.phoneAltRaw}`}>{SITE.phoneAlt}</a>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <a href={SITE.social.kaspi} target="_blank" rel="noopener noreferrer">Магазин на Kaspi.kz</a>
             <p>г. {SITE.city}<br />{SITE.hours}</p>
           </div>
         </div>

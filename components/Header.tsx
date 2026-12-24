@@ -5,7 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { SITE } from "@/lib/site";
-import logo from "@/public/products/logo/logo.png";
+import { whatsappHref } from "@/lib/order-link";
+import { WhatsAppIcon } from "./icons";
+import logo from "@/public/brand/logo-dark.png";
+
+const PANELS_HREF = "/catalog/interaktivnye-paneli";
+const WHATSAPP_HREF = whatsappHref("Здравствуйте! Пишу с сайта avron.kz.");
 
 export function Header() {
   const pathname = usePathname() ?? "/";
@@ -13,9 +18,12 @@ export function Header() {
   const isReviews = pathname.startsWith("/reviews");
   const isDelivery = pathname.startsWith("/dostavka");
   // Главная, категории и товары — это каталог; /vozvrat, /privacy и прочие справочные страницы — нет.
+  const isPanels = pathname.startsWith(PANELS_HREF);
   const isCatalog =
-    pathname === "/" || pathname.startsWith("/catalog") || pathname.startsWith("/products");
+    !isPanels &&
+    (pathname === "/" || pathname.startsWith("/catalog") || pathname.startsWith("/products"));
   const links = [
+    { href: PANELS_HREF, label: "Панели", active: isPanels },
     { href: "/#catalog", label: "Каталог", active: isCatalog },
     { href: "/reviews", label: "Отзывы", active: isReviews },
     { href: "/dostavka", label: "Доставка и оплата", active: isDelivery },
@@ -51,9 +59,8 @@ export function Header() {
           <Image
             src={logo}
             alt={SITE.name}
-            priority
-            placeholder="blur"
-            sizes="44px"
+            preload
+            sizes="140px"
             className="brand-logo"
           />
         </Link>
@@ -65,15 +72,16 @@ export function Header() {
           ))}
         </nav>
         <div className="header-right">
-          <div className="header-phones">
-            <a href={`tel:${SITE.phoneRaw}`} className="header-phone">{SITE.phone}</a>
-            <a href={`tel:${SITE.phoneAltRaw}`} className="header-phone alt">{SITE.phoneAlt}</a>
-          </div>
-          <a href={SITE.social.kaspi} target="_blank" rel="noopener noreferrer" className="btn-kaspi">
-            Kaspi Магазин
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
+          <a href={`tel:${SITE.phoneRaw}`} className="header-phone">{SITE.phone}</a>
+          <a
+            href={WHATSAPP_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="header-wa"
+            aria-label="Написать в WhatsApp"
+          >
+            <WhatsAppIcon />
+            <span>Написать</span>
           </a>
           <button
             type="button"
@@ -90,9 +98,9 @@ export function Header() {
               </svg>
             ) : (
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="3" y1="7" x2="21" y2="7" />
-                <line x1="3" y1="14" x2="21" y2="14" />
-                <line x1="3" y1="21" x2="21" y2="21" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
               </svg>
             )}
           </button>
@@ -118,13 +126,10 @@ export function Header() {
             href={SITE.social.kaspi}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-kaspi mobile-menu-kaspi"
+            className="btn-contact"
             onClick={closeMenu}
           >
-            Kaspi Магазин
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
+            Магазин на Kaspi.kz
           </a>
         </div>
       </div>

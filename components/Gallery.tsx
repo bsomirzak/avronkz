@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { ProductIcon } from "./ProductIcon";
 import type { IconName } from "@/lib/products";
-
-const THUMB_BG_FALLBACKS = ["#F7F8FB", "#D6EBFF", "#FFE891", "#D4F0CE", "#FBD4CD"];
 
 type GalleryProps = {
   icon: IconName;
@@ -13,65 +11,79 @@ type GalleryProps = {
   alt?: string;
 };
 
-export function Gallery({ icon, images, alt }: GalleryProps) {
-  const hasPhotos = !!images && images.length > 0;
-  const slides = hasPhotos ? images! : THUMB_BG_FALLBACKS;
+/** Лента фото: на телефоне листается пальцем (scroll-snap), на десктопе — стрелки и миниатюры. */
+export function Gallery({ icon, images = [], alt = "Фото товара" }: GalleryProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [idx, setIdx] = useState(0);
 
-  const [activeIdx, setActiveIdx] = useState(0);
-  const active = slides[activeIdx];
+  if (images.length === 0) {
+    return (
+      <div className="gallery">
+        <div className="gallery-main gallery-empty">
+          <ProductIcon name={icon} />
+        </div>
+      </div>
+    );
+  }
 
-  const next = () => setActiveIdx((i) => (i + 1) % slides.length);
-  const prev = () => setActiveIdx((i) => (i - 1 + slides.length) % slides.length);
+  const go = (to: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const next = (to + images.length) % images.length;
+    // Через весь ряд не проматываем: соседний кадр — плавно, дальний — сразу.
+    const near = Math.abs(next - idx) === 1;
+    track.scrollTo({ left: next * track.clientWidth, behavior: near ? "smooth" : "instant" });
+  };
+
+  const onScroll = () => {
+    const track = trackRef.current;
+    if (track) setIdx(Math.round(track.scrollLeft / track.clientWidth));
+  };
 
   return (
     <div className="gallery">
-      <div
-        className="gallery-main"
-        style={{ background: hasPhotos ? "#fff" : active }}
-      >
-        <button className="gallery-arrow prev" aria-label="Предыдущее" onClick={prev}>
-          <svg viewBox="0 0 24 24" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-        </button>
-        {hasPhotos ? (
-          <Image
-            src={active}
-            alt={alt ?? "Фото товара"}
-            fill
-            sizes="(max-width: 900px) 100vw, 600px"
-            style={{ objectFit: "contain" }}
-            priority={activeIdx === 0}
-          />
-        ) : (
-          <div><ProductIcon name={icon} /></div>
-        )}
-        <button className="gallery-arrow next" aria-label="Следующее" onClick={next}>
-          <svg viewBox="0 0 24 24" strokeWidth="2"><polyline points="9 18 15 12 9 6" /></svg>
-        </button>
-      </div>
-      <div className="gallery-thumbs">
-        {slides.map((slide, i) => (
-          <button
-            key={i}
-            type="button"
-            className={`thumb${i === activeIdx ? " active" : ""}`}
-            style={{ background: hasPhotos ? "#fff" : slide, position: "relative" }}
-            onClick={() => setActiveIdx(i)}
-            aria-label={`Фото ${i + 1}`}
-          >
-            {hasPhotos ? (
+      <div className="gallery-main">
+        <div className="gallery-track" ref={trackRef} onScroll={onScroll} tabIndex={0} aria-label="Фото товара">
+          {images.map((src, i) => (
+            <div className="gallery-slide" key={i}>
               <Image
-                src={slide}
-                alt=""
+                src={src}
+                alt={i === 0 ? alt : `${alt}, фото ${i + 1}`}
                 fill
-                sizes="120px"
-                style={{ objectFit: "cover" }}
+                sizes="(max-width: 1024px) 100vw, 640px"
+                preload={i === 0}
               />
-            ) : (
-              <ProductIcon name={icon} />
-            )}
-          </button>
-        ))}
+            </div>
+          ))}
+        </div>
+        {images.length > 1 && (
+          <>
+            <button type="button" className="gallery-arrow prev" aria-label="Предыдущее фото" onClick={() => go(idx - 1)}>
+              <svg viewBox="0 0 24 24" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
+            </button>
+            <button type="button" className="gallery-arrow next" aria-label="Следующее фото" onClick={() => go(idx + 1)}>
+              <svg viewBox="0 0 24 24" strokeWidth="2"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+            <span className="gallery-count" aria-hidden="true">{idx + 1} / {images.length}</span>
+          </>
+        )}
       </div>
+      {images.length > 1 && (
+        <div className="gallery-thumbs">
+          {images.map((src, i) => (
+            <button
+              key={i}
+              type="button"
+              className="thumb"
+              aria-label={`Фото ${i + 1}`}
+              aria-current={i === idx}
+              onClick={() => go(i)}
+            >
+              <Image src={src} alt="" fill sizes="96px" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,14 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { Geologica, Golos_Text } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { organizationJsonLd, websiteJsonLd, jsonLdScript } from "@/lib/seo";
 import { Analytics } from "@/components/Analytics";
 import "./globals.css";
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+// Заголовки и цены. cyrillic-ext нужен для казахских букв (Ө, ү, қ, ғ).
+const geologica = Geologica({
+  variable: "--font-display",
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
-  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
+
+const golos = Golos_Text({
+  variable: "--font-text",
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
   display: "swap",
 });
 
@@ -81,7 +87,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0F1B3D",
+  themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
 };
@@ -92,7 +98,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" className={manrope.variable}>
+    <html lang="ru" className={`${geologica.variable} ${golos.variable}`}>
       <body>
         <script
           type="application/ld+json"

@@ -23,7 +23,7 @@ No test framework is configured.
 
 ## Architecture
 
-Russian-language storefront for AVRON (Almaty, KZ). No cart/checkout — purely a catalog with strong SEO. KZT currency, `lang="ru"`, Manrope font with Cyrillic subset.
+Russian-language storefront for AVRON (Almaty, KZ). No cart/checkout — purely a catalog with strong SEO. KZT currency, `lang="ru"`. Fonts: Geologica (headings, prices) and Golos Text (body), both with `cyrillic-ext` for Kazakh letters.
 
 ### Single source of truth: [lib/products.ts](lib/products.ts)
 
@@ -46,9 +46,16 @@ Note: [app/data/](app/data/) contains raw product photos (Monitor, E-Book, …) 
 - Legacy `/?cat=<key>` homepage URLs 308-redirect to the category page, keeping other query params (`gclid`, `utm_*`). They are still in Google's index and ads — keep the redirect.
 - `Product.seoTitle` is the product page `<title>` phrased the way people search ("Интерактивная панель 65 дюймов …"); `name` stays the card label.
 
+### Storefront design
+
+- [app/globals.css](app/globals.css): storefront styles first, internal sections (/orders, /print, /chats, /stats, /admin) after the «Внутренние разделы» divider; both share the `:root` tokens. Navy and yellow come from the logo; yellow is an accent only, green is only for WhatsApp.
+- The homepage and `/lp/paneli-65-75` open with `PanelPicker`: an SVG drawn in centimetres (1 unit = 1 cm), so panels and the 170 cm person are to scale. Sizes and room hints live in [lib/panels.ts](lib/panels.ts); a new diagonal needs a row there.
+- WhatsApp links with a prefilled message and price labels come from [lib/order-link.ts](lib/order-link.ts).
+- `public/brand/` holds cutouts and the horizontal logo derived from the originals in `public/products/`.
+
 ### Server vs client components
 
-Server by default. Only three client components, all marked with `"use client"`: [components/FavButton.tsx](components/FavButton.tsx), [components/Gallery.tsx](components/Gallery.tsx), [components/ProductTabs.tsx](components/ProductTabs.tsx). Keep new interactivity contained to small leaf components — don't promote parents to client unnecessarily.
+Server by default. On the storefront only four components are marked `"use client"`: [components/Header.tsx](components/Header.tsx) (mobile menu), [components/PanelPicker.tsx](components/PanelPicker.tsx), [components/Gallery.tsx](components/Gallery.tsx) and [components/OrderForm.tsx](components/OrderForm.tsx). Keep new interactivity contained to small leaf components — don't promote parents to client unnecessarily.
 
 ### Localization & formatting
 

@@ -134,11 +134,8 @@ export default async function CategoryPage({ params }: { params: Params }) {
           {category.intro && <p>{category.intro}</p>}
         </header>
 
-        <section className="cats-section" id="catalog">
+        <section className="catalog-section" id="catalog">
           <CategoryChips active={category.key} />
-        </section>
-
-        <section className="catalog-section">
           <div className="grid">
             {products.map((p) => (
               <ProductCard key={p.id} product={p} kaspi={kaspi.products[p.id]} />
@@ -205,7 +202,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
               людей. Доставка по Алматы и всему Казахстану, гарантия 12 месяцев.
             </p>
             <div className="lp-hero-ctas">
-              <a href={SITE.social.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              <a href={SITE.social.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-whatsapp">
                 Написать в WhatsApp
               </a>
               <a href={`tel:${SITE.phoneRaw}`} className="btn-contact">
