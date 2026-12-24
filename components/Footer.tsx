@@ -41,8 +41,8 @@ export function Footer() {
           <div className="footer-col">
             <h2>Контакты</h2>
             <Link href="/contacts">Все контакты</Link>
-            <a href={`tel:${SITE.phoneRaw}`}>{SITE.phone}</a>
-            <a href={`tel:${SITE.phoneAltRaw}`}>{SITE.phoneAlt}</a>
+            <a href={`tel:${SITE.phoneRaw}`} className="footer-phone">{SITE.phone}</a>
+            <a href={`tel:${SITE.phoneAltRaw}`} className="footer-phone-alt">{SITE.phoneAlt}</a>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             <a href={SITE.social.kaspi} target="_blank" rel="noopener noreferrer">Магазин на Kaspi.kz</a>
             <p>г. {SITE.city}<br />{SITE.hours}</p>

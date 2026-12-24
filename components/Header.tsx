@@ -74,7 +74,7 @@ export function Header() {
         <div className="header-right">
           <div className="header-phones">
             <a href={`tel:${SITE.phoneRaw}`} className="header-phone">{SITE.phone}</a>
-            <a href={`tel:${SITE.phoneAltRaw}`} className="header-phone">{SITE.phoneAlt}</a>
+            <a href={`tel:${SITE.phoneAltRaw}`} className="header-phone alt">{SITE.phoneAlt}</a>
           </div>
           <a
             href={WHATSAPP_HREF}
