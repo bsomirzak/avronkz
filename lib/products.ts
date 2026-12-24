@@ -289,9 +289,9 @@ export const PRODUCTS: ReadonlyArray<Product> = [
       ["Доставка", "Доступна"],
     ],
     images: [
-      "/products/smartdisplay-65/main-a14.png",
-      "/products/smartdisplay-65/5.png",
-      "/products/smartdisplay-65/6-a14.png",
+      "/products/smartdisplay-65/main-40.png",
+      "/products/smartdisplay-65/5-40.png",
+      "/products/smartdisplay-65/6-a14-40.png",
       "/products/smartdisplay-65/1.png",
       "/products/smartdisplay-65/2.png",
       "/products/smartdisplay-65/3.png",
@@ -452,7 +452,7 @@ export const PRODUCTS: ReadonlyArray<Product> = [
       ["Доставка", "По Казахстану"],
     ],
     images: [
-      "/products/smartdisplay-75/main-a14.png",
+      "/products/smartdisplay-75/main-40.png",
       "/products/smartdisplay-75/1.png",
       "/products/smartdisplay-75/9.png",
       "/products/smartdisplay-75/2.png",

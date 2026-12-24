@@ -9,6 +9,7 @@
  * иначе Google отклонит товар.
  */
 
+import { deliveryFor } from "@/lib/delivery";
 import { SITE } from "@/lib/site";
 import {
   plainDescription,
@@ -22,6 +23,21 @@ import {
 
 /** Описание товара в Merchant Center — до 5000 символов. */
 const DESCRIPTION_LIMIT = 5000;
+
+/**
+ * Доставка по товарам: перекрывает общее правило в кабинете Merchant Center,
+ * где на всю страну можно задать только одну сумму. Отдельного тарифа для города
+ * Алматы у Google в Казахстане нет, поэтому отдаём цену для других городов.
+ * Сроки — как в кабинете: сборка 0–1 день, дорога 2–5 дней.
+ */
+const shipping = (p: PricedProduct) => `      <g:shipping>
+        <g:country>KZ</g:country>
+        <g:price>${money(deliveryFor(p).region)}</g:price>
+        <g:min_handling_time>0</g:min_handling_time>
+        <g:max_handling_time>1</g:max_handling_time>
+        <g:min_transit_time>2</g:min_transit_time>
+        <g:max_transit_time>5</g:max_transit_time>
+      </g:shipping>`;
 
 const money = (n: number) => `${n.toFixed(2)} KZT`;
 
@@ -57,7 +73,7 @@ function item(p: PricedProduct): string {
   ];
 
   const body = fields.map(([tag, value]) => `      <${tag}>${xml(value)}</${tag}>`).join("\n");
-  return `    <item>\n${body}\n    </item>`;
+  return `    <item>\n${body}\n${shipping(p)}\n    </item>`;
 }
 
 export async function GET() {
