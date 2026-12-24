@@ -72,7 +72,10 @@ export function Header() {
           ))}
         </nav>
         <div className="header-right">
-          <a href={`tel:${SITE.phoneRaw}`} className="header-phone">{SITE.phone}</a>
+          <div className="header-phones">
+            <a href={`tel:${SITE.phoneRaw}`} className="header-phone">{SITE.phone}</a>
+            <a href={`tel:${SITE.phoneAltRaw}`} className="header-phone">{SITE.phoneAlt}</a>
+          </div>
           <a
             href={WHATSAPP_HREF}
             target="_blank"
