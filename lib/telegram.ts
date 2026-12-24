@@ -21,6 +21,7 @@ export const enabled = Boolean(TOKEN && OWNER_CHAT_ID);
 const SUBSCRIBERS = "telegram:subscribers";
 const PENDING = "telegram:pending";
 const WEBHOOK_MARK = "telegram:webhook";
+const ALLOWED_UPDATES = ["message", "callback_query"];
 
 async function api<T = unknown>(method: string, body: Record<string, unknown>): Promise<T> {
   if (!TOKEN) throw new Error("TELEGRAM_BOT_TOKEN не задан");
@@ -36,8 +37,24 @@ async function api<T = unknown>(method: string, body: Record<string, unknown>): 
   return data.result as T;
 }
 
-export async function sendMessage(chatId: string | number, text: string): Promise<void> {
-  await api("sendMessage", { chat_id: chatId, text: text.slice(0, 4000), disable_web_page_preview: true });
+/** Ряды кнопок под сообщением; нажатие приходит в вебхук как callback_query. */
+export type Buttons = { text: string; callback_data: string }[][];
+
+export async function sendMessage(chatId: string | number, text: string, buttons?: Buttons): Promise<void> {
+  await api("sendMessage", {
+    chat_id: chatId,
+    text: text.slice(0, 4000),
+    disable_web_page_preview: true,
+    ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}),
+  });
+}
+
+export async function editMessage(chatId: string | number, messageId: number, text: string, buttons: Buttons): Promise<void> {
+  await api("editMessageText", { chat_id: chatId, message_id: messageId, text, reply_markup: { inline_keyboard: buttons } });
+}
+
+export async function answerCallback(id: string, text?: string): Promise<void> {
+  await api("answerCallbackQuery", { callback_query_id: id, ...(text ? { text } : {}) });
 }
 
 /** Секрет, который Telegram присылает в заголовке каждого вебхука. */
@@ -49,13 +66,13 @@ export function webhookSecret(): string {
 export async function ensureWebhook(force = false): Promise<string> {
   if (!enabled) return "выключен";
   const url = `${SITE.url}/api/telegram`;
-  const mark = createHash("sha256").update(`${url}:${webhookSecret()}`).digest("hex").slice(0, 16);
+  const mark = createHash("sha256").update(`${url}:${webhookSecret()}:${ALLOWED_UPDATES}`).digest("hex").slice(0, 16);
   if (!force && (await redis<string>(["GET", WEBHOOK_MARK])) === mark) return "уже стоит";
 
   await api("setWebhook", {
     url,
     secret_token: webhookSecret(),
-    allowed_updates: ["message"],
+    allowed_updates: ALLOWED_UPDATES,
     drop_pending_updates: false,
   });
   await redis(["SET", WEBHOOK_MARK, mark]);

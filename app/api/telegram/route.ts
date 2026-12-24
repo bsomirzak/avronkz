@@ -1,5 +1,6 @@
 /**
- * Вебхук Telegram-бота «AVRON заказы» — только команды подписки.
+ * Вебхук Telegram-бота «AVRON заказы»: команды подписки, а для владельца —
+ * ещё и личные напоминания о кредитах (lib/credits-bot.ts).
  *
  * Сотрудник жмёт Start → попадает в очередь, владелец (TELEGRAM_CHAT_ID)
  * получает запрос и отвечает «/allow <id>». Владельцу также доступны
@@ -7,6 +8,7 @@
  * Подлинность запроса проверяем по заголовку с секретом (ставится в setWebhook).
  */
 import { after } from "next/server";
+import { handleCreditCallback, handleCreditCommand, type CallbackQuery } from "@/lib/credits-bot";
 import {
   addPending,
   approve,
@@ -20,6 +22,7 @@ import {
 } from "@/lib/telegram";
 
 type Update = {
+  callback_query?: CallbackQuery;
   message?: {
     text?: string;
     chat?: { id?: number; type?: string };
@@ -38,6 +41,7 @@ function fmt(list: Record<string, string>): string {
 }
 
 async function handle(update: Update): Promise<void> {
+  if (update.callback_query) return handleCreditCallback(update.callback_query);
   const msg = update.message;
   const chatId = msg?.chat?.id;
   if (!msg || !chatId || msg.chat?.type !== "private") return;
@@ -47,6 +51,7 @@ async function handle(update: Update): Promise<void> {
   const isOwner = id === OWNER_CHAT_ID;
 
   if (isOwner) {
+    if (await handleCreditCommand(text)) return;
     if (cmd === "/allow" && arg) {
       const name = await approve(arg);
       if (!name) return sendMessage(id, `Запроса от ${arg} нет. Список ожидающих: /pending`);
@@ -62,7 +67,7 @@ async function handle(update: Update): Promise<void> {
     if (cmd === "/pending") return sendMessage(id, `Ждут одобрения:\n${fmt(await listPending())}`);
     return sendMessage(
       id,
-      "Вы владелец — заказы приходят вам всегда.\n\nКоманды:\n/list — кто получает заказы\n/pending — кто ждёт одобрения\n/allow <id> — подключить\n/remove <id> — отключить",
+      "Вы владелец — заказы приходят вам всегда.\n\nКоманды:\n/list — кто получает заказы\n/pending — кто ждёт одобрения\n/allow <id> — подключить\n/remove <id> — отключить\n/credits — платежи по кредитам",
     );
   }
 
