@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/credits/tick",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/credits/tick",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/credits/tick",
+      "schedule": "0 15 * * *"
+    }
+  ]
+}
